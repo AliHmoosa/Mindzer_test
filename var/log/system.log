@@ -92,3 +92,21 @@ Did you mean one of these?
 #2 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(176): Magento\Framework\Console\Cli->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
 #3 /Users/urbansoft/Desktop/mindwer/magento-assessment/bin/magento(23): Symfony\Component\Console\Application->run()
 #4 {main} [] []
+[2026-12-03T03:17:08.262703+00:00] main.ERROR: Command "serve" is not defined.
+#0 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(267): Symfony\Component\Console\Application->find('serve')
+#1 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Console/Cli.php(122): Symfony\Component\Console\Application->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#2 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(176): Magento\Framework\Console\Cli->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#3 /Users/urbansoft/Desktop/mindwer/magento-assessment/bin/magento(23): Symfony\Component\Console\Application->run()
+#4 {main} [] []
+[2026-12-03T03:48:03.422372+00:00] main.ERROR: There are no commands defined in the "hyva:base-layout-resets" namespace.
+
+Did you mean one of these?
+    hyva
+    hyva:config
+    hyva:sampledata
+#0 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(730): Symfony\Component\Console\Application->findNamespace('hyva:base-layou...')
+#1 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(267): Symfony\Component\Console\Application->find('hyva:base-layou...')
+#2 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Console/Cli.php(122): Symfony\Component\Console\Application->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#3 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(176): Magento\Framework\Console\Cli->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#4 /Users/urbansoft/Desktop/mindwer/magento-assessment/bin/magento(23): Symfony\Component\Console\Application->run()
+#5 {main} [] []

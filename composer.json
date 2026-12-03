@@ -18,9 +18,11 @@
     },
     "version": "2.4.8-p5",
     "require": {
-        "magento/product-community-edition": "2.4.8-p5",
+        "hyva-themes/magento2-default-theme": "dev-main",
+        "hyva-themes/magento2-theme-module": "dev-main",
         "magento/composer-dependency-version-audit-plugin": "~0.1",
-        "magento/composer-root-update-plugin": "^2.0.4"
+        "magento/composer-root-update-plugin": "^2.0.4",
+        "magento/product-community-edition": "2.4.8-p5"
     },
     "autoload": {
         "exclude-from-classmap": [
@@ -73,6 +75,56 @@
     "prefer-stable": true,
     "repositories": [
         {
+            "name": "hyva-themes/magento2-email-module",
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-email-module.git"
+        },
+        {
+            "name": "hyva-themes/magento2-order-cancellation-webapi",
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-order-cancellation-webapi.git"
+        },
+        {
+            "name": "hyva-themes/magento2-theme-fallback",
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-theme-fallback.git"
+        },
+        {
+            "name": "hyva-themes/magento2-luma-checkout",
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-luma-checkout.git"
+        },
+        {
+            "name": "hyva-themes/magento2-mollie-theme-bundle",
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-mollie-theme-bundle.git"
+        },
+        {
+            "name": "hyva-themes/magento2-compat-module-fallback",
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-compat-module-fallback.git"
+        },
+        {
+            "name": "hyva-themes/magento2-base-layout-reset",
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-base-layout-reset.git"
+        },
+        {
+            "name": "hyva-themes/magento2-default-theme-csp",
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-default-theme-csp.git"
+        },
+        {
+            "name": "hyva-themes/magento2-default-theme",
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-default-theme.git"
+        },
+        {
+            "name": "hyva-themes/magento2-theme-module",
+            "type": "git",
+            "url": "https://github.com/hyva-themes/magento2-theme-module.git"
+        },
+        {
             "type": "composer",
             "url": "https://repo.magento.com/"
         }
@@ -81,4 +133,3 @@
         "magento-force": "override"
     }
 }
-

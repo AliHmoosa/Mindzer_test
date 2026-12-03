@@ -1,0 +1,71 @@
+name: Phpstan
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  secrets-gate:
+    runs-on: ubuntu-latest
+    outputs:
+      is-secret-set: ${{ steps.is-secret-set.outputs.is_hyva_ssh_private_key_set }}
+    steps:
+      - id: is-secret-set
+        env:
+          HYVA_SSH_PRIVATE_KEY: ${{ secrets.HYVA_SSH_PRIVATE_KEY }}
+        if: "${{ env.HYVA_SSH_PRIVATE_KEY != '' }}"
+        run: echo "is_hyva_ssh_private_key_set=true" >> $GITHUB_OUTPUT
+
+  build:
+    needs:
+      - secrets-gate
+    # Only run if the secret is set
+    if: needs.secrets-gate.outputs.is-secret-set == 'true'
+    strategy:
+      matrix:
+        include:
+          - PHP_VERSION: php82-fpm
+            MAGENTO_VERSION: 2.4.7-p8
+          - PHP_VERSION: php85-fpm
+            MAGENTO_VERSION: 2.4.9
+
+    name: PHP ${{ matrix.PHP_VERSION }} Magento ${{ matrix.MAGENTO_VERSION }}
+
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start Docker
+        run: docker run --detach --name magento-project-community-edition ghcr.io/controlaltdelete-nl/magento2-in-a-box/magento-project-community-edition:${{ matrix.PHP_VERSION }}-magento${{ matrix.MAGENTO_VERSION }}
+
+      - name: Copy install-hyva script into the container
+        run: docker cp .github/workflows/templates/magento/install-hyva.sh magento-project-community-edition:/data/install-hyva.sh
+
+      - name: Install Hyvä theme
+        run: docker exec -e HYVA_SSH_PRIVATE_KEY="${{ secrets.HYVA_SSH_PRIVATE_KEY }}" magento-project-community-edition /bin/bash /data/install-hyva.sh
+
+      - name: Remove version from composer.json
+        run: sed -i '/version/d' ./composer.json
+
+      - name: Upload our code into the docker container
+        run: docker cp $(pwd) magento-project-community-edition:/data/extensions/
+
+      # Temporary: the Express Components placement settings need mollie/magento2 3.4.0, which is not
+      # released yet. Use its release branch while it exists on Packagist, otherwise fall back to dev-master.
+      # The branch is aliased to a 3.x version so it satisfies this module's mollie/magento2 constraint. The
+      # alias contains spaces, so composer is called directly: install-composer-package splits its arguments.
+      - name: Select the mollie/magento2 version
+        run: |
+          CORE_VERSION=dev-release-week-46
+          if ! curl -sf https://repo.packagist.org/p2/mollie/magento2~dev.json | \
+            jq -e --arg version "$CORE_VERSION" '.packages["mollie/magento2"][] | select(.version == $version)' > /dev/null; then
+            CORE_VERSION=dev-master
+          fi
+          echo "Using mollie/magento2:$CORE_VERSION"
+          echo "core_version=$CORE_VERSION" >> $GITHUB_ENV
+
+      - name: Install the extensions in Magento
+        run: docker exec magento-project-community-edition composer require "mollie/magento2:${{ env.core_version }} as 3.99.0" mollie/magento2-hyva-compatibility:@dev --no-plugins --no-interaction
+
+      - name: Activate the extensions
+        run: docker exec magento-project-community-edition ./retry "php bin/magento module:enable Mollie_Payment Mollie_HyvaCompatibility && php bin/magento setup:di:compile && php bin/magento setup:upgrade --keep-generated"
+
+      - name: Run PHPStan
+        run: docker exec magento-project-community-edition /bin/bash -c "./vendor/bin/phpstan analyse --no-progress -c /data/extensions/*/phpstan.neon /data/extensions"

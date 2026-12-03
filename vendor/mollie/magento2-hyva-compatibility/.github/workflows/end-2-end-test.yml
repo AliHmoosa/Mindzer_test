@@ -1,0 +1,171 @@
+name: End-2-end
+on:
+  push:
+  pull_request:
+    types:
+      - opened
+      - labeled
+
+jobs:
+  secrets-gate:
+    # Only run tests if the pull request is opened or labeled with run_e2e_tests
+    if: ${{ github.event.label.name == 'run_e2e_tests' || github.event.action != 'labeled' }}
+    runs-on: ubuntu-latest
+    outputs:
+      is-secret-set: ${{ steps.is-secret-set.outputs.is_mollie_api_key_test_set }}
+    steps:
+      - id: is-secret-set
+        env:
+          MOLLIE_API_KEY_TEST: ${{ secrets.MOLLIE_API_KEY_TEST }}
+        if: "${{ env.MOLLIE_API_KEY_TEST != '' }}"
+        run: echo "is_mollie_api_key_test_set=true" >> $GITHUB_OUTPUT
+
+  # Remove flag used to trigger the e2e tests
+  remove_flag:
+    if: ${{ contains(github.event.*.labels.*.name, 'run_e2e_tests') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove run E2E tests label
+        uses: actions/github-script@v5
+        with:
+          script: |
+            github.rest.issues.removeLabel({
+              issue_number: ${{ github.event.issue.number || github.event.number }},
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              name: "run_e2e_tests"
+            })
+
+  e2e-tests:
+    needs:
+      - secrets-gate
+    if: needs.secrets-gate.outputs.is-secret-set == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - PHP_VERSION: php82-fpm
+            MAGENTO_VERSION: 2.4.7-p8
+          - PHP_VERSION: php85-fpm
+            MAGENTO_VERSION: 2.4.9
+    runs-on: ubuntu-latest
+    env:
+      PHP_VERSION: ${{ matrix.PHP_VERSION }}
+      MAGENTO_VERSION: ${{ matrix.MAGENTO_VERSION }}
+      MOLLIE_API_KEY_TEST: ${{ secrets.MOLLIE_API_KEY_TEST }}
+      HYVA_SSH_PRIVATE_KEY: ${{ secrets.HYVA_SSH_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the Magento container
+        run: |
+          openssl req -x509 -newkey rsa:4096 -keyout .github/workflows/templates/nginx-proxy/magento.test.key -out .github/workflows/templates/nginx-proxy/magento.test.crt -days 365 -nodes -subj "/CN=magento.test"
+          docker compose -f .github/workflows/templates/docker-compose.yml up -d --quiet-pull
+          MAGENTO_URL=$(.github/workflows/templates/get-tunnel-url.sh .github/workflows/templates/docker-compose.yml)
+          echo "Magento URL: $MAGENTO_URL"
+          echo "magento_url=$MAGENTO_URL" >> $GITHUB_ENV
+
+      - name: Install Hyvä theme
+        run: |
+          docker exec magento-project-community-edition /bin/bash /data/install-hyva.sh
+
+      # Temporary: the Express Components placement settings need mollie/magento2 3.4.0, which is not
+      # released yet. Use its release branch while it exists on Packagist, otherwise fall back to dev-master.
+      # The branch is aliased to a 3.x version so it satisfies this module's mollie/magento2 constraint. The
+      # alias contains spaces, so composer is called directly: install-composer-package splits its arguments.
+      - name: Select the mollie/magento2 version
+        run: |
+          CORE_VERSION=dev-release-week-46
+          if ! curl -sf https://repo.packagist.org/p2/mollie/magento2~dev.json | \
+            jq -e --arg version "$CORE_VERSION" '.packages["mollie/magento2"][] | select(.version == $version)' > /dev/null; then
+            CORE_VERSION=dev-master
+          fi
+          echo "Using mollie/magento2:$CORE_VERSION"
+          echo "core_version=$CORE_VERSION" >> $GITHUB_ENV
+
+      - name: Upload the code into the docker container
+        run: |
+          sed -i '/version/d' ./composer.json && \
+          docker cp $(pwd) magento-project-community-edition:/data/extensions/ && \
+          docker exec magento-project-community-edition composer require "mollie/magento2:${{ env.core_version }} as 3.99.0" mollie/magento2-hyva-compatibility:@dev --no-plugins --no-interaction
+
+      - name: Activate the extension
+        run: |
+          docker exec magento-project-community-edition ./retry "php bin/magento module:enable Mollie_Payment Mollie_HyvaCompatibility Hyva_CompatModuleFallback"
+          docker exec magento-project-community-edition ./retry "php bin/magento setup:upgrade --no-interaction --keep-generated"
+          docker exec magento-project-community-edition ./retry "bin/magento config:set payment/mollie_general/use_webhooks custom_url"
+          docker exec magento-project-community-edition ./retry "bin/magento config:set payment/mollie_general/custom_webhook_url ${{ env.magento_url }}/mollie/checkout/webhook"
+          docker exec magento-project-community-edition ./retry "bin/magento cache:flush"
+
+      - name: Configure Mollie
+        run: |
+          docker exec magento-project-community-edition /bin/bash /data/configure-mollie.sh
+
+      # install-hyva.sh builds the theme CSS before the Mollie modules exist, so the
+      # module's Tailwind sources (e.g. the Apple Pay button styling) are missing. Rebuild
+      # the theme CSS now that Mollie_HyvaCompatibility is installed and its sources can be
+      # picked up. The static-content:deploy in the next step ships the rebuilt CSS.
+      - name: Rebuild the Hyvä CSS with the Mollie module installed
+        run: |
+          TAILWIND_DIR=vendor/hyva-themes/magento2-default-theme-csp/web/tailwind
+          docker exec magento-project-community-edition ./retry "php bin/magento hyva:config:generate"
+          # Newer Hyvä themes expose a "build" script, older ones use "build-prod". Run
+          # whichever exists; --if-present is a no-op when the script is missing. "build" runs
+          # first so "build-prod" wins on themes that ship both.
+          docker exec magento-project-community-edition npm --prefix "$TAILWIND_DIR" run --if-present build
+          docker exec magento-project-community-edition npm --prefix "$TAILWIND_DIR" run --if-present build-prod
+
+      - name: Prepare Magento
+        run: |
+          sudo echo "127.0.0.1 magento.test" | sudo tee -a /etc/hosts
+          docker exec magento-project-community-edition /bin/bash ./change-base-url https://magento.test/
+          docker exec magento-project-community-edition ./retry "bin/magento config:set admin/security/admin_account_sharing 1"
+          docker exec magento-project-community-edition ./retry "bin/magento config:set admin/security/session_lifetime 86400"
+          docker exec magento-project-community-edition ./retry "bin/magento config:set web/cookie/cookie_lifetime 86400"
+          docker exec magento-project-community-edition ./retry "php bin/magento setup:di:compile"
+          docker exec magento-project-community-edition ./retry "php bin/magento setup:static-content:deploy -f"
+          docker exec magento-project-community-edition ./retry "php bin/magento indexer:reindex"
+
+      - name: Check if we can reach the Magento frontend
+        run: |
+          curl --fail-with-body -k -v -w "%{http_code}" https://magento.test/
+
+      - name: Check if we can reach the Magento backend
+        run: |
+          curl --fail-with-body -k -v -w "%{http_code}" https://magento.test/admin/
+
+      - name: Install Playwright dependencies
+        run: |
+          cd Test/End-2-end
+          npm install
+          # The apt mirrors sometimes stall, so give each attempt 5 minutes and retry.
+          for attempt in 1 2 3; do
+            if timeout --kill-after=30s 5m npx playwright install --with-deps chromium; then
+              exit 0
+            fi
+            echo "::warning::Playwright install attempt $attempt failed or timed out"
+            sudo pkill -9 -x 'apt-get|dpkg' || true
+            sudo dpkg --configure -a || true
+          done
+          exit 1
+
+      - name: Run Playwright tests
+        run: |
+          cd Test/End-2-end
+          BASE_URL="https://magento.test/" FORCE_COLOR=true npx playwright test
+
+      - name: Dump docker-compose logs
+        if: failure()
+        run: |
+          docker compose -f .github/workflows/templates/docker-compose.yml logs magento > magento.log
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: E2E logs - ${{ matrix.PHP_VERSION }} - ${{ matrix.MAGENTO_VERSION }}
+          path: |
+            Test/End-2-end/test-results
+            Test/End-2-end/playwright-report
+            magento-logs
+            magento.log

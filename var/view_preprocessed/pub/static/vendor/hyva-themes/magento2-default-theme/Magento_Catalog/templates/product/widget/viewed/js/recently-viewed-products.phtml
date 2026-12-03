@@ -1,0 +1,188 @@
+<?php
+/**
+ * Hyvä Themes - https://hyva.io
+ * Copyright © Hyvä Themes. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Hyva\Theme\ViewModel\ProductPage;
+use Hyva\Theme\ViewModel\StoreConfig;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+/** @var HyvaCsp $hyvaCsp */
+
+/** @var ProductPage $viewModelProducts */
+$viewModelProducts = $viewModels->require(ProductPage::class);
+
+$currentProduct    = $viewModelProducts->getProduct();
+$currentProductSku = $currentProduct ? $currentProduct->getSku() : '';
+
+/** @var StoreConfig $storeConfig */
+$storeConfig = $viewModels->require(StoreConfig::class);
+
+$noOfProductsToShow = (int) $storeConfig->getStoreConfig('catalog/recently_products/viewed_count');
+?>
+<script>
+    function initRecentlyViewedProductsComponent() {
+        const config = {
+            noOfProductsToShow: this.$root.dataset.productsToShow || <?= $escaper->escapeJs($noOfProductsToShow) ?>
+        }
+
+        <?php /*
+            The product data is written to local storage by register-viewed-product.phtml.
+            With catalog/recently_products/synchronize_with_backend enabled this used to be fetched
+            over GraphQL. Hyvä never posted the viewed product ids to the backend, so that fetch
+            returned what this storage already held and the setting made no difference.
+            To fetch from the backend again, use GET /V1/products-render-info.
+        */ ?>
+        function readRecentlyViewedFromStorage () {
+            const data = hyva.getBrowserStorage().getItem('recently_viewed_products');
+            return data ? JSON.parse(data).filter(product => {
+                <?php /** Remove records stored by earlier versions, which held only the sku */ ?>
+                return product.id;
+            }) : [];
+        }
+
+        return {
+            products: [],
+            maxProductsToShow: config.noOfProductsToShow,
+            hasProducts: false,
+            loading: true,
+            init() {
+                this.$watch('products', products => {
+                    this.hasProducts = products.length > 0;
+                });
+
+                this.getProducts();
+            },
+            minHeight() {
+                return this.loading ? { minBlockSize: '38rem' } : {};
+            },
+            getProducts() {
+                const recentlyViewedProductsArray = readRecentlyViewedFromStorage();
+                let itemsToShow = [];
+
+                if (recentlyViewedProductsArray.length > 0) {
+                    // Avoid showing the current product
+                    const start = '<?= $escaper->escapeJs($currentProductSku) ?>' === '' ? 0 : 1;
+                    itemsToShow = recentlyViewedProductsArray.slice(start)
+                }
+
+                itemsToShow = itemsToShow.slice(0, this.maxProductsToShow);
+
+                this.renderRecentlyViewedProducts(itemsToShow);
+            },
+            renderRecentlyViewedProducts(products) {
+                this.products = products;
+                this.loading = false;
+            },
+            addToWishlist() {
+                const productId = this.product.id;
+                const formKey = hyva.getFormKey();
+                const postUrl = BASE_URL + 'wishlist/index/add/';
+
+                fetch(postUrl, {
+                    "headers": {
+                        "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+                    },
+                    "body": "form_key=" + formKey + "&product=" + productId + "&uenc=" + hyva.getUenc(),
+                    "method": "POST",
+                    "mode": "cors",
+                    "credentials": "include"
+                }).then(response => {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    } else if (response.ok) {
+                        return response.json();
+                    } else {
+                        typeof window.dispatchMessages !== "undefined" && window.dispatchMessages(
+                            [{
+                                type: "warning",
+                                text: "<?= $escaper->escapeJs(__('Could not add item to wishlist.')) ?>"
+                            }], 5000
+                        );
+                    }
+                }).then(response => {
+                    if (!response) { return }
+                    typeof window.dispatchMessages !== "undefined" && window.dispatchMessages(
+                        [{
+                            type: (response.success) ? "success" : "error",
+                            text: (response.success)
+                                ? "<?= $escaper->escapeJs(
+                                    __("%1 has been added to your Wish List.", __("Product"))
+                                ) ?>" : response.error_message
+                        }], 5000
+                    );
+                    window.dispatchEvent(new CustomEvent("reload-customer-section-data"));
+                }).catch(function (error) {
+                    typeof window.dispatchMessages !== "undefined" && window.dispatchMessages(
+                        [{
+                            type: "error",
+                            text: error
+                        }], 5000
+                    );
+                });
+            },
+            addToCompare() {
+                const productId = this.product.id;
+                const formKey = hyva.getFormKey();
+                const postUrl = BASE_URL + 'catalog/product_compare/add/';
+
+                fetch(postUrl, {
+                    "headers": {
+                        "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+                    },
+                    "body": "form_key=" + formKey + "&product=" + productId + "&uenc=" + hyva.getUenc(),
+                    "method": "POST",
+                    "mode": "cors",
+                    "credentials": "include"
+                }).then(response => {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    }
+                }).catch(error => {
+                    typeof window.dispatchMessages !== "undefined" && window.dispatchMessages(
+                        [{
+                            type: "error",
+                            text: error
+                        }], 5000
+                    );
+                });
+            },
+            productUrl() {
+                const baseUrl = '<?= $escaper->escapeUrl($block->getBaseUrl()) ?>';
+                return this.product?.url_key
+                    ? new URL(`${this.product?.url_key}${(this.product?.url_suffix || '')}`, baseUrl)
+                    : '#';
+            },
+            productImgUrl() {
+                return this.product?.small_image?.url || '';
+            },
+            productImgLabel() {
+                return this.product?.small_image?.label || '';
+            },
+            productPrice() {
+                return hyva.formatPrice(this.product?.price_range?.minimum_price?.final_price.value || 0);
+            },
+            productTaxPrice() {
+                return hyva.formatPrice(this.product?.price_range?.minimum_price?.base_price.value || 0);
+            },
+            hasProducts() {
+                return this.products && this.products.length;
+            }
+        }
+    }
+
+    window.addEventListener('alpine:init', () => {
+        Alpine.data('initRecentlyViewedProductsComponent', initRecentlyViewedProductsComponent);
+    }, { once: true })
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>

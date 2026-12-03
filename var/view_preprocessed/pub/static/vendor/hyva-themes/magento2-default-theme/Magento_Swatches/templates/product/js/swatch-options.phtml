@@ -1,0 +1,74 @@
+<?php
+/**
+ * Hyvä Themes - https://hyva.io
+ * Copyright © Hyvä Themes. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+
+declare(strict_types=1);
+
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var HyvaCsp $hyvaCsp */
+
+?>
+<script>
+    function initSwatchOptions() {
+        return {
+            activeTooltipItem: false,
+            tooltipPositionElement: false,
+            isTooltipVisible() {
+                return !!this.activeTooltipItem;
+            },
+            isCurrentTooltipVisual() {
+                return this.activeTooltipItem && ['color', 'image'].includes(this.activeTooltipItem.type);
+            },
+            getTooltipImageStyle() {
+                const item = this.activeTooltipItem;
+                if (item?.type === 'color') return {
+                    backgroundColor: item.preview,
+                    width: `${item.width ?? 90}px`,
+                    height: `${item.height ?? 90}px`
+                };
+                if (item?.type === 'image') return {
+                    backgroundImage: `url(${item.preview})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                    width: `${item.width ?? 90}px`,
+                    height: `${item.height ?? 90}px`
+                };
+                return null;
+            },
+            getTooltipPosition() {
+                if (!this.tooltipPositionElement) return null;
+                const el = this.tooltipPositionElement;
+                const elRect = el.getBoundingClientRect();
+                const left = elRect.left + elRect.width / 2;
+
+                return {
+                    bottom: `${window.innerHeight - elRect.top}px`,
+                    left: `${left}px`,
+                    translate: '-50% 0'
+                };
+            },
+            getTooltipLabel() {
+                return this.activeTooltipItem ? this.activeTooltipItem.label : '';
+            },
+            showTooltip(event) {
+                if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+                const input = event.currentTarget.querySelector('input');
+                this.activeTooltipItem = JSON.parse(input.dataset.tooltip);
+                this.tooltipPositionElement = event.currentTarget;
+            },
+            hideTooltip() {
+                this.activeTooltipItem = false;
+            },
+        }
+    }
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>
