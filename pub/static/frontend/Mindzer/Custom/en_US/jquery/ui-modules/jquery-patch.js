@@ -1,0 +1,1 @@
+/Users/urbansoft/Desktop/mindwer/magento-assessment/lib/web/jquery/ui-modules/jquery-patch.js

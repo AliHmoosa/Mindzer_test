@@ -1,0 +1,1 @@
+/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-customer/view/frontend/web/js/invalidation-rules/website-rule.js

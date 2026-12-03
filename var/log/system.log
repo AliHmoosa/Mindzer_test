@@ -1,0 +1,94 @@
+[2026-12-02T07:09:52.017999+00:00] main.ERROR: There are no commands defined in the "cache" namespace.
+#0 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(730): Symfony\Component\Console\Application->findNamespace('cache')
+#1 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(267): Symfony\Component\Console\Application->find('cache:flush')
+#2 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Console/Cli.php(122): Symfony\Component\Console\Application->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#3 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(176): Magento\Framework\Console\Cli->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#4 /Users/urbansoft/Desktop/mindwer/magento-assessment/bin/magento(23): Symfony\Component\Console\Application->run()
+#5 {main} [] []
+[2026-12-02T07:15:47.557495+00:00] main.ERROR: There are no commands defined in the "config" namespace.
+
+Did you mean one of these?
+    app:config
+    module:config
+    setup:config
+    setup:store-config
+#0 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(730): Symfony\Component\Console\Application->findNamespace('config')
+#1 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(267): Symfony\Component\Console\Application->find('config:show')
+#2 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Console/Cli.php(122): Symfony\Component\Console\Application->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#3 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(176): Magento\Framework\Console\Cli->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#4 /Users/urbansoft/Desktop/mindwer/magento-assessment/bin/magento(23): Symfony\Component\Console\Application->run()
+#5 {main} [] []
+[2026-12-02T07:42:27.900896+00:00] main.ERROR: There are no commands defined in the "dev:di" namespace.
+
+Did you mean this?
+    setup:di
+#0 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(730): Symfony\Component\Console\Application->findNamespace('dev:di')
+#1 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(267): Symfony\Component\Console\Application->find('dev:di:info')
+#2 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Console/Cli.php(122): Symfony\Component\Console\Application->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#3 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(176): Magento\Framework\Console\Cli->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#4 /Users/urbansoft/Desktop/mindwer/magento-assessment/bin/magento(23): Symfony\Component\Console\Application->run()
+#5 {main} [] []
+[2026-12-02T07:54:15.738101+00:00] main.ERROR: SQLSTATE[HY000]: General error: 1822 Failed to add the foreign key constraint. Missing index for constraint 'QUOTE_ITEM_PARENT_ITEM_ID_QUOTE_ITEM_ITEM_ID' in the referenced table 'quote_item', query was: ALTER TABLE `quote_item` ADD COLUMN `item_id` int UNSIGNED NOT NULL  AUTO_INCREMENT COMMENT "Item ID", AUTO_INCREMENT = 1, ADD COLUMN `quote_id` int UNSIGNED NOT NULL DEFAULT 0  COMMENT "Quote ID", ADD COLUMN `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP  COMMENT "Created At", ADD COLUMN `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT "Updated At", ADD COLUMN `product_id` int UNSIGNED NULL   COMMENT "Product ID", ADD COLUMN `store_id` smallint UNSIGNED NULL   COMMENT "Store ID", ADD COLUMN `parent_item_id` int UNSIGNED NULL   COMMENT "Parent Item ID", ADD COLUMN `is_virtual` smallint UNSIGNED NULL   COMMENT "Is Virtual", ADD COLUMN `sku` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL  COMMENT "Sku", ADD COLUMN `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL  COMMENT "Name", ADD COLUMN `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT "Description", ADD COLUMN `applied_rule_ids` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT "Applied Rule Ids", ADD COLUMN `additional_data` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT "Additional Data", ADD COLUMN `is_qty_decimal` smallint UNSIGNED NULL   COMMENT "Is Qty Decimal", ADD COLUMN `no_discount` smallint UNSIGNED NULL DEFAULT 0  COMMENT "No Discount", ADD COLUMN `weight` decimal(12, 4)  NULL DEFAULT 0 COMMENT "Weight", ADD COLUMN `qty` decimal(12, 4)  NOT NULL DEFAULT 0 COMMENT "Qty", ADD COLUMN `price` decimal(20, 4)  NOT NULL DEFAULT 0 COMMENT "Price", ADD COLUMN `base_price` decimal(20, 4)  NOT NULL DEFAULT 0 COMMENT "Base Price", ADD COLUMN `custom_price` decimal(20, 4)  NULL  COMMENT "Custom Price", ADD COLUMN `discount_percent` decimal(12, 4)  NULL DEFAULT 0 COMMENT "Discount Percent", ADD COLUMN `discount_amount` decimal(20, 4)  NULL DEFAULT 0 COMMENT "Discount Amount", ADD COLUMN `base_discount_amount` decimal(20, 4)  NULL DEFAULT 0 COMMENT "Base Discount Amount", ADD COLUMN `tax_percent` decimal(12, 4)  NULL DEFAULT 0 COMMENT "Tax Percent", ADD COLUMN `tax_amount` decimal(20, 4)  NULL DEFAULT 0 COMMENT "Tax Amount", ADD COLUMN `base_tax_amount` decimal(20, 4)  NULL DEFAULT 0 COMMENT "Base Tax Amount", ADD COLUMN `row_total` decimal(20, 4)  NOT NULL DEFAULT 0 COMMENT "Row Total", ADD COLUMN `base_row_total` decimal(20, 4)  NOT NULL DEFAULT 0 COMMENT "Base Row Total", ADD COLUMN `row_total_with_discount` decimal(20, 4)  NULL DEFAULT 0 COMMENT "Row Total With Discount", ADD COLUMN `row_weight` decimal(12, 4)  NULL DEFAULT 0 COMMENT "Row Weight", ADD COLUMN `product_type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL  COMMENT "Product Type", ADD COLUMN `base_tax_before_discount` decimal(20, 4)  NULL  COMMENT "Base Tax Before Discount", ADD COLUMN `tax_before_discount` decimal(20, 4)  NULL  COMMENT "Tax Before Discount", ADD COLUMN `original_custom_price` decimal(20, 4)  NULL  COMMENT "Original Custom Price", ADD COLUMN `redirect_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL  COMMENT "Redirect Url", ADD COLUMN `base_cost` decimal(12, 4)  NULL  COMMENT "Base Cost", ADD COLUMN `price_incl_tax` decimal(20, 4)  NULL  COMMENT "Price Incl Tax", ADD COLUMN `base_price_incl_tax` decimal(20, 4)  NULL  COMMENT "Base Price Incl Tax", ADD COLUMN `row_total_incl_tax` decimal(20, 4)  NULL  COMMENT "Row Total Incl Tax", ADD COLUMN `base_row_total_incl_tax` decimal(20, 4)  NULL  COMMENT "Base Row Total Incl Tax", ADD COLUMN `discount_tax_compensation_amount` decimal(20, 4)  NULL  COMMENT "Discount Tax Compensation Amount", ADD COLUMN `base_discount_tax_compensation_amount` decimal(20, 4)  NULL  COMMENT "Base Discount Tax Compensation Amount", ADD COLUMN `gift_message_id` int  NULL   COMMENT "Gift Message ID", ADD COLUMN `free_shipping` smallint UNSIGNED NOT NULL DEFAULT 0  COMMENT "Free Shipping", ADD COLUMN `weee_tax_applied` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT "Weee Tax Applied", ADD COLUMN `weee_tax_applied_amount` decimal(12, 4)  NULL  COMMENT "Weee Tax Applied Amount", ADD COLUMN `weee_tax_applied_row_amount` decimal(12, 4)  NULL  COMMENT "Weee Tax Applied Row Amount", ADD COLUMN `weee_tax_disposition` decimal(12, 4)  NULL  COMMENT "Weee Tax Disposition", ADD COLUMN `weee_tax_row_disposition` decimal(12, 4)  NULL  COMMENT "Weee Tax Row Disposition", ADD COLUMN `base_weee_tax_applied_amount` decimal(12, 4)  NULL  COMMENT "Base Weee Tax Applied Amount", ADD COLUMN `base_weee_tax_applied_row_amnt` decimal(12, 4)  NULL  COMMENT "Base Weee Tax Applied Row Amnt", ADD COLUMN `base_weee_tax_disposition` decimal(12, 4)  NULL  COMMENT "Base Weee Tax Disposition", ADD COLUMN `base_weee_tax_row_disposition` decimal(12, 4)  NULL  COMMENT "Base Weee Tax Row Disposition", ADD CONSTRAINT  PRIMARY KEY (`item_id`), ADD CONSTRAINT `QUOTE_ITEM_PARENT_ITEM_ID_QUOTE_ITEM_ITEM_ID` FOREIGN KEY (`parent_item_id`) REFERENCES `quote_item` (`item_id`)  ON DELETE CASCADE, ADD CONSTRAINT `QUOTE_ITEM_QUOTE_ID_QUOTE_ENTITY_ID` FOREIGN KEY (`quote_id`) REFERENCES `quote` (`entity_id`)  ON DELETE CASCADE, ADD CONSTRAINT `QUOTE_ITEM_STORE_ID_STORE_STORE_ID` FOREIGN KEY (`store_id`) REFERENCES `store` (`store_id`)  ON DELETE SET NULL, ADD INDEX `QUOTE_ITEM_PARENT_ITEM_ID` (`parent_item_id`), ADD INDEX `QUOTE_ITEM_PRODUCT_ID` (`product_id`), ADD INDEX `QUOTE_ITEM_QUOTE_ID` (`quote_id`), ADD INDEX `QUOTE_ITEM_STORE_ID` (`store_id`), COMMENT='Sales Flat Quote Item'
+#0 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/DB/Statement/Pdo/Mysql.php(89): Magento\Framework\DB\Statement\Pdo\Mysql->tryExecute(Object(Closure))
+#1 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/zend-db/library/Zend/Db/Statement.php(322): Magento\Framework\DB\Statement\Pdo\Mysql->_execute(Array)
+#2 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/zend-db/library/Zend/Db/Adapter/Abstract.php(480): Zend_Db_Statement->execute(Array)
+#3 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/zend-db/library/Zend/Db/Adapter/Pdo/Abstract.php(242): Zend_Db_Adapter_Abstract->query('ALTER TABLE `qu...', Array)
+#4 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/DB/Adapter/Pdo/Mysql.php(671): Zend_Db_Adapter_Pdo_Abstract->query('ALTER TABLE `qu...', Array)
+#5 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/DB/Adapter/Pdo/Mysql.php(697): Magento\Framework\DB\Adapter\Pdo\Mysql->{closure:Magento\Framework\DB\Adapter\Pdo\Mysql::_query():671}()
+#6 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/DB/Adapter/Pdo/Mysql.php(671): Magento\Framework\DB\Adapter\Pdo\Mysql->performQuery(Object(Closure))
+#7 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/DB/Adapter/Pdo/Mysql.php(761): Magento\Framework\DB\Adapter\Pdo\Mysql->_query('ALTER TABLE `qu...', Array)
+#8 /Users/urbansoft/Desktop/mindwer/magento-assessment/generated/code/Magento/Framework/DB/Adapter/Pdo/Mysql/Interceptor.php(95): Magento\Framework\DB\Adapter\Pdo\Mysql->query('ALTER TABLE `qu...', Array)
+#9 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Setup/Declaration/Schema/Db/MySQL/DbSchemaWriter.php(386): Magento\Framework\DB\Adapter\Pdo\Mysql\Interceptor->query('ALTER TABLE `qu...')
+#10 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Setup/Declaration/Schema/Db/MySQL/DbSchemaWriter.php(334): Magento\Framework\Setup\Declaration\Schema\Db\MySQL\DbSchemaWriter->doQuery(Array)
+#11 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Setup/Declaration/Schema/OperationsExecutor.php(215): Magento\Framework\Setup\Declaration\Schema\Db\MySQL\DbSchemaWriter->compile(Object(Magento\Framework\Setup\Declaration\Schema\Db\StatementAggregator), false)
+#12 /Users/urbansoft/Desktop/mindwer/magento-assessment/setup/src/Magento/Setup/Model/DeclarationInstaller.php(60): Magento\Framework\Setup\Declaration\Schema\OperationsExecutor->execute(Object(Magento\Framework\Setup\Declaration\Schema\Diff\Diff), Array)
+#13 /Users/urbansoft/Desktop/mindwer/magento-assessment/setup/src/Magento/Setup/Model/Installer.php(923): Magento\Setup\Model\DeclarationInstaller->installSchema(Array)
+#14 /Users/urbansoft/Desktop/mindwer/magento-assessment/setup/src/Magento/Setup/Model/Installer.php(971): Magento\Setup\Model\Installer->declarativeInstallSchema(Array)
+#15 [internal function]: Magento\Setup\Model\Installer->installSchema(Array)
+#16 /Users/urbansoft/Desktop/mindwer/magento-assessment/setup/src/Magento/Setup/Model/Installer.php(422): call_user_func_array(Array, Array)
+#17 /Users/urbansoft/Desktop/mindwer/magento-assessment/setup/src/Magento/Setup/Console/Command/InstallCommand.php(239): Magento\Setup\Model\Installer->install(Array)
+#18 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Command/Command.php(326): Magento\Setup\Console\Command\InstallCommand->execute(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#19 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(1108): Symfony\Component\Console\Command\Command->run(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#20 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(325): Symfony\Component\Console\Application->doRunCommand(Object(Magento\Setup\Console\Command\InstallCommand), Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#21 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Console/Cli.php(122): Symfony\Component\Console\Application->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#22 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(176): Magento\Framework\Console\Cli->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#23 /Users/urbansoft/Desktop/mindwer/magento-assessment/bin/magento(23): Symfony\Component\Console\Application->run()
+#24 Command line code(1): include('/Users/urbansof...')
+#25 {main} [] []
+[2026-12-02T08:07:39.493631+00:00] main.INFO: Source table payment_services_order_status_data_production_submitted_hash does not exist. Skipping data migration... [] []
+[2026-12-02T08:58:25.071366+00:00] main.ERROR: An existing user has the given email but different username. Username and email both need to match an existing user or both be new.
+#0 /Users/urbansoft/Desktop/mindwer/magento-assessment/setup/src/Magento/Setup/Model/AdminAccount.php(113): Magento\Setup\Model\AdminAccount->validateUserMatches()
+#1 /Users/urbansoft/Desktop/mindwer/magento-assessment/setup/src/Magento/Setup/Model/AdminAccount.php(83): Magento\Setup\Model\AdminAccount->saveAdminUser()
+#2 /Users/urbansoft/Desktop/mindwer/magento-assessment/setup/src/Magento/Setup/Model/Installer.php(1399): Magento\Setup\Model\AdminAccount->save()
+#3 /Users/urbansoft/Desktop/mindwer/magento-assessment/setup/src/Magento/Setup/Console/Command/AdminUserCreateCommand.php(167): Magento\Setup\Model\Installer->installAdminUser(Array)
+#4 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Command/Command.php(326): Magento\Setup\Console\Command\AdminUserCreateCommand->execute(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#5 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(1108): Symfony\Component\Console\Command\Command->run(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#6 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(325): Symfony\Component\Console\Application->doRunCommand(Object(Magento\Setup\Console\Command\AdminUserCreateCommand), Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#7 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Console/Cli.php(122): Symfony\Component\Console\Application->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#8 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(176): Magento\Framework\Console\Cli->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#9 /Users/urbansoft/Desktop/mindwer/magento-assessment/bin/magento(23): Symfony\Component\Console\Application->run()
+#10 {main} [] []
+[2026-12-02T09:01:00.204672+00:00] main.ERROR: Command "admin:user:delete" is not defined.
+
+Did you mean one of these?
+    admin:user:create
+    admin:user:unlock
+#0 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(267): Symfony\Component\Console\Application->find('admin:user:dele...')
+#1 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Console/Cli.php(122): Symfony\Component\Console\Application->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#2 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(176): Magento\Framework\Console\Cli->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#3 /Users/urbansoft/Desktop/mindwer/magento-assessment/bin/magento(23): Symfony\Component\Console\Application->run()
+#4 {main} [] []
+[2026-12-02T17:22:28.755841+00:00] main.ERROR: Command "cache:flushnpm" is not defined.
+
+Did you mean one of these?
+    cache:clean
+    cache:clean:payment_services_merchant_scopes
+    cache:disable
+    cache:enable
+    cache:flush
+    cache:status
+#0 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(267): Symfony\Component\Console\Application->find('cache:flushnpm')
+#1 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/framework/Console/Cli.php(122): Symfony\Component\Console\Application->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#2 /Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/symfony/console/Application.php(176): Magento\Framework\Console\Cli->doRun(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+#3 /Users/urbansoft/Desktop/mindwer/magento-assessment/bin/magento(23): Symfony\Component\Console\Application->run()
+#4 {main} [] []

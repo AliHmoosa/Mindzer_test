@@ -1,0 +1,1 @@
+/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-msrp/view/frontend/web/js/view/checkout/minicart/subtotal/totals.js

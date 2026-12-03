@@ -1,0 +1,1 @@
+/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-checkout/view/frontend/web/js/view/cart-item-renderer.js

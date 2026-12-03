@@ -1,0 +1,1 @@
+/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/paypal/module-braintree-core/view/frontend/web/js/messages/mini-cart.js

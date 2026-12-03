@@ -1,0 +1,1 @@
+/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-wishlist/view/frontend/web/js/view/wishlist.js
