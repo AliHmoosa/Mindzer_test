@@ -1,0 +1,1 @@
+/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-page-builder/view/base/web/js/events.js

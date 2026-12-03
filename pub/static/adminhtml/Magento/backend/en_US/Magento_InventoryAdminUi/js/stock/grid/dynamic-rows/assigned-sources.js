@@ -1,0 +1,1 @@
+/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-inventory-admin-ui/view/adminhtml/web/js/stock/grid/dynamic-rows/assigned-sources.js

@@ -1,0 +1,1 @@
+/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-checkout/view/base/web/js/model/default-post-code-resolver.js

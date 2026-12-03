@@ -1,4 +1,4 @@
-a:4:{s:4:"hash";s:0:"";s:5:"mtime";i:1796269969;s:6:"expire";i:1796273569;s:4:"tags";s:23:"753_BLOCK_HTML,753_MAGE";}
+a:4:{s:4:"hash";s:0:"";s:5:"mtime";i:1796282338;s:6:"expire";i:1796285938;s:4:"tags";s:75:"753_CAT_C_3,753_CAT_C_P_3,753_CAT_C_4,753_CAT_C_P_4,753_BLOCK_HTML,753_MAGE";}
 <div x-data="initMobileMenu" x-bind="eventListeners" class="lg:hidden">
     <button
         type="button"
@@ -35,7 +35,21 @@ a:4:{s:4:"hash";s:0:"";s:5:"mtime";i:1796269969;s:6:"expire";i:1796273569;s:4:"t
         <div class="grow relative overflow-y-auto overflow-x-clip py-0.5" :style="lockWrapperScroll">
             <nav aria-label="Mobile&#x20;Main&#x20;Menu">
                 <ul>
-                                    </ul>
+                                                                        <li data-level="0">
+                                <a
+                                    href="http://localhost:8080/index.php/head-ware.html"
+                                    class="flex&#x20;items-center&#x20;gap-2&#x20;py-3&#x20;px-6&#x20;border-b&#x20;border-slate-200&#x20;outline-offset-0"
+                                >
+                                    head ware                                </a>
+                            </li>
+                                                                                                <li data-level="0">
+                                <a
+                                    href="http://localhost:8080/index.php/t-shirt.html"
+                                    class="flex&#x20;items-center&#x20;gap-2&#x20;py-3&#x20;px-6&#x20;border-b&#x20;border-slate-200&#x20;outline-offset-0"
+                                >
+                                    T-shirt                                </a>
+                            </li>
+                                                            </ul>
             </nav>
         </div>
     </dialog>
@@ -119,6 +133,40 @@ a:4:{s:4:"hash";s:0:"";s:5:"mtime";i:1796269969;s:6:"expire";i:1796273569;s:4:"t
             aria-label="Main&#x20;menu"
         >
             <ul class="flex justify-start flex-wrap gap-x-7 py-4">
+                                    <li
+                        class="relative level-0 border-b-2 border-transparent hover:border-primary data-[active]:border-primary"
+                        x-data="initMenuDesktopItem"
+                        x-bind="eventListeners"
+                        @click.outside="close"
+                        @keydown.escape="close"
+                        @mouseenter="canHoverOpen"
+                        @mouseleave="canHoverClose"
+                    >
+                        <span class="flex items-center text-md">
+                            <a
+                                href="http://localhost:8080/index.php/head-ware.html"
+                                class="level-0 block py-2 px-1 rounded aria-[current=page]:font-medium"
+                            >
+                                head ware                            </a>
+                                                    </span>
+                                            </li>
+                                    <li
+                        class="relative level-0 border-b-2 border-transparent hover:border-primary data-[active]:border-primary"
+                        x-data="initMenuDesktopItem"
+                        x-bind="eventListeners"
+                        @click.outside="close"
+                        @keydown.escape="close"
+                        @mouseenter="canHoverOpen"
+                        @mouseleave="canHoverClose"
+                    >
+                        <span class="flex items-center text-md">
+                            <a
+                                href="http://localhost:8080/index.php/t-shirt.html"
+                                class="level-0 block py-2 px-1 rounded aria-[current=page]:font-medium"
+                            >
+                                T-shirt                            </a>
+                                                    </span>
+                                            </li>
                             </ul>
         </nav>
     </div>

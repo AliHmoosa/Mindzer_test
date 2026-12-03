@@ -1,0 +1,62 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Mindzer\GiftMessagePlus\ViewModel\ProductGiftForm $viewModel */
+
+$viewModel = $block->getData('view_model');
+
+if (!$viewModel || !$viewModel->isEnabled()) {
+    return;
+}
+
+$maxLength = $viewModel->getMaxLength();
+$wrapFee = $viewModel->getFormattedWrapFee();
+?>
+
+<div class="mindzer-gift-form mt-6 rounded-lg border border-gray-200 p-4"
+     x-data="{ giftWrap: false, giftMessage: '' }">
+
+    <h3 class="text-lg font-semibold mb-4">
+        <?= $block->escapeHtml(__('Make this a gift')) ?>
+    </h3>
+
+    <div class="mb-4">
+        <label class="flex items-center gap-2 cursor-pointer">
+            <input
+                type="checkbox"
+                name="mindzer_gift_wrap"
+                value="1"
+                x-model="giftWrap"
+                class="form-checkbox rounded border-gray-300 text-primary focus:ring-primary"
+            />
+
+            <span>
+                <?= $block->escapeHtml(__('Add gift wrapping')) ?>
+                <span class="text-sm text-gray-600">
+                    (+<?= $block->escapeHtml($wrapFee) ?>)
+                </span>
+            </span>
+        </label>
+    </div>
+
+    <div class="mb-2">
+        <label for="mindzer_gift_message" class="block font-medium mb-2">
+            <?= $block->escapeHtml(__('Gift message')) ?>
+        </label>
+
+        <textarea
+            id="mindzer_gift_message"
+            name="mindzer_gift_message"
+            rows="4"
+            maxlength="<?= (int) $maxLength ?>"
+            x-model="giftMessage"
+            placeholder="<?= $block->escapeHtmlAttr(__('Write your gift message here...')) ?>"
+            class="w-full rounded-md border border-gray-300 p-3 focus:border-primary focus:ring-primary"
+        ></textarea>
+
+        <div class="text-sm text-gray-500 text-right mt-1">
+            <span x-text="giftMessage.length"></span>
+            / <?= (int) $maxLength ?>
+        </div>
+    </div>
+
+</div>
