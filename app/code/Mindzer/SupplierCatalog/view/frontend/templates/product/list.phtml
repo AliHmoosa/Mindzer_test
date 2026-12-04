@@ -9,7 +9,7 @@ $products = $block->getProducts();
 ?>
 
 <section class="mindzer-supplier-products mt-8" aria-labelledby="mindzer-supplier-products-title">
-    <h2 id="mindzer-supplier-products-title" class="mb-4 text-2xl font-semibold">
+    <h2 id="mindzer-supplier-products-title" class="mb-6 text-3xl font-bold">
         <?= $block->escapeHtml(__('Supplier Products')) ?>
     </h2>
 
@@ -18,11 +18,38 @@ $products = $block->getProducts();
     <?php elseif (!$products): ?>
         <p><?= $block->escapeHtml(__('No supplier products are currently available.')) ?></p>
     <?php else: ?>
-        <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <?php foreach ($products as $product): ?>
-                <li class="rounded-lg border border-gray-200 p-4">
-                    <h3 class="font-medium"><?= $block->escapeHtml($product['name']) ?></h3>
-                    <p class="mt-2"><?= $block->escapeHtml($block->formatPrice($product['price'])) ?></p>
+                <?php $productUrl = $block->getProductUrl($product); ?>
+                <li class="card card-interactive flex w-full flex-col overflow-hidden">
+                    <?php if ($productUrl): ?>
+                        <a href="<?= $block->escapeUrl($productUrl) ?>" class="flex h-full flex-col">
+                    <?php endif; ?>
+                    <?php if ($product['image_url']): ?>
+                        <div class="flex h-64 items-center justify-center bg-gray-50 p-4">
+                            <img
+                                src="<?= $block->escapeUrl($product['image_url']) ?>"
+                                alt="<?= $block->escapeHtmlAttr($product['name']) ?>"
+                                class="h-full w-full object-contain"
+                                loading="lazy"
+                            >
+                        </div>
+                    <?php else: ?>
+                        <div class="flex h-64 items-center justify-center bg-gray-50">
+                            <span><?= $block->escapeHtml(__('No image available')) ?></span>
+                        </div>
+                    <?php endif; ?>
+                    <div class="flex grow flex-col p-4">
+                        <h3 class="mb-2 text-center text-lg font-semibold">
+                            <?= $block->escapeHtml($product['name']) ?>
+                        </h3>
+                        <p class="mt-auto pt-1 text-center font-semibold">
+                            <?= $block->escapeHtml($block->formatPrice($product['price'])) ?>
+                        </p>
+                    </div>
+                    <?php if ($productUrl): ?>
+                        </a>
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>

@@ -40,7 +40,7 @@ class ProductProvider
             throw new LocalizedException(__('The supplier products API URL must be a valid HTTPS URL.'));
         }
 
-        $cacheKey = 'mindzer_supplier_products_' . hash('sha256', $url . "\0" . $token . "\0" . $privateKey);
+        $cacheKey = 'mindzer_supplier_products_v2_' . hash('sha256', $url . "\0" . $token . "\0" . $privateKey);
         $cachedProducts = $this->cache->load($cacheKey);
         if ($cachedProducts !== false) {
             $products = $this->json->unserialize($cachedProducts);
@@ -214,12 +214,63 @@ class ProductProvider
             }
 
             $products[] = [
+                'id' => $this->normalizeId($item['id'] ?? null),
+                'sku' => $this->normalizeOptionalString($item['sku'] ?? null),
                 'name' => $name,
                 'price' => (float) $item['price'],
+                'short_description' => $this->normalizeProductName($item['short_description'] ?? null),
+                'category' => $this->normalizeOptionalString($item['category'] ?? null),
+                'brand' => $this->normalizeOptionalString($item['brand'] ?? null),
+                'image_url' => $this->normalizeImageUrl($item['image_url'] ?? null),
+                'rating' => is_numeric($item['rating'] ?? null) ? (float) $item['rating'] : null,
+                'review_count' => is_numeric($item['review_count'] ?? null) ? (int) $item['review_count'] : null,
+                'is_in_stock' => is_bool($item['is_in_stock'] ?? null) ? $item['is_in_stock'] : null,
+                'qty' => is_numeric($item['qty'] ?? null) ? (int) $item['qty'] : null,
+                'weight_kg' => is_numeric($item['weight_kg'] ?? null) ? (float) $item['weight_kg'] : null,
             ];
         }
 
         return $products;
+    }
+
+    private function normalizeId(mixed $id): ?string
+    {
+        if (is_int($id) || (is_string($id) && ctype_digit($id))) {
+            return (string) $id;
+        }
+
+        return null;
+    }
+
+    private function normalizeOptionalString(mixed $value): ?string
+    {
+        if (!is_scalar($value)) {
+            return null;
+        }
+
+        $value = trim((string) $value);
+
+        return $value !== '' ? $value : null;
+    }
+
+    private function normalizeImageUrl(mixed $value): ?string
+    {
+        if (!is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        $value = trim($value);
+        $parts = parse_url($value);
+        if (!is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || empty($parts['host'])
+            || isset($parts['user'])
+            || isset($parts['pass'])
+        ) {
+            return null;
+        }
+
+        return $value;
     }
 
     private function normalizeProductName(mixed $name): ?string

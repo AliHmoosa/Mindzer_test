@@ -63,4 +63,13 @@ class ProductList extends Template
     {
         return (string) $this->priceCurrency->convertAndFormat($price, false);
     }
+
+    public function getProductUrl(array $product): ?string
+    {
+        if (empty($product['id'])) {
+            return null;
+        }
+
+        return $this->getUrl('supplier-products/view', ['id' => $product['id']]);
+    }
 }

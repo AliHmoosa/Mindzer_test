@@ -1,0 +1,66 @@
+<?php
+/** @var \Mindzer\SupplierCatalog\Block\ProductView $block */
+
+$product = $block->getProduct();
+?>
+
+<section class="mindzer-supplier-product-view mt-8">
+    <?php if (!$block->isEnabled()): ?>
+        <p role="status"><?= $block->escapeHtml(__('Supplier products are currently unavailable.')) ?></p>
+    <?php elseif ($block->hasLoadError()): ?>
+        <p role="status"><?= $block->escapeHtml(__('Supplier product details are temporarily unavailable.')) ?></p>
+    <?php elseif (!$product): ?>
+        <p role="status"><?= $block->escapeHtml(__('The requested supplier product could not be found.')) ?></p>
+    <?php else: ?>
+        <p class="mb-6">
+            <a class="text-blue-700 underline" href="<?= $block->escapeUrl($block->getListingUrl()) ?>">
+                <?= $block->escapeHtml(__('Back to Supplier Products')) ?>
+            </a>
+        </p>
+        <div class="grid gap-8 md:grid-cols-2">
+            <div class="flex min-h-80 items-center justify-center rounded-lg border border-gray-200 bg-white p-6">
+                <?php if ($product['image_url']): ?>
+                    <img
+                        src="<?= $block->escapeUrl($product['image_url']) ?>"
+                        alt="<?= $block->escapeHtmlAttr($product['name']) ?>"
+                        class="max-h-96 w-full object-contain"
+                    >
+                <?php else: ?>
+                    <p><?= $block->escapeHtml(__('No image available')) ?></p>
+                <?php endif; ?>
+            </div>
+            <div class="flex flex-col">
+                <h1 class="mb-4 text-3xl font-bold"><?= $block->escapeHtml($product['name']) ?></h1>
+                <p class="mb-6 text-2xl font-semibold">
+                    <?= $block->escapeHtml($block->formatPrice($product['price'])) ?>
+                </p>
+
+                <?php if ($product['short_description']): ?>
+                    <div class="mb-6">
+                        <h2 class="mb-2 text-lg font-semibold"><?= $block->escapeHtml(__('Description')) ?></h2>
+                        <p><?= $block->escapeHtml($product['short_description']) ?></p>
+                    </div>
+                <?php endif; ?>
+
+                <dl class="grid grid-cols-2 gap-3 border-t border-gray-200 pt-4">
+                    <?php foreach ([
+                        [__('SKU'), $product['sku']],
+                        [__('Brand'), $product['brand']],
+                        [__('Category'), $product['category']],
+                        [__('Rating'), $product['rating'] === null ? null : (string) $product['rating']],
+                        [__('Reviews'), $product['review_count'] === null ? null : (string) $product['review_count']],
+                        [__('Weight'), $product['weight_kg'] === null ? null : (string) $product['weight_kg'] . ' kg'],
+                        [__('Availability'), $product['is_in_stock'] === null
+                            ? null
+                            : ($product['is_in_stock'] ? __('In stock') : __('Out of stock'))],
+                    ] as [$label, $value]): ?>
+                        <?php if ($value !== null && $value !== ''): ?>
+                            <dt class="font-semibold"><?= $block->escapeHtml($label) ?></dt>
+                            <dd><?= $block->escapeHtml($value) ?></dd>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </dl>
+            </div>
+        </div>
+    <?php endif; ?>
+</section>
