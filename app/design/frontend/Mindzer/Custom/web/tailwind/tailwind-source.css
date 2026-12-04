@@ -19,6 +19,7 @@
 @source "../../**/*.phtml";
 @source "../../**/*.xml";
 @source "../../../../../../code/Mindzer/SupplierCatalog/**/*.phtml";
+@source "../../../../../../code/Mindzer/FrequentlyBoughtTogether/**/*.phtml";
 
 /* Custom styles */
 @import "./base";
