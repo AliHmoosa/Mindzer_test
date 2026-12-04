@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <mindzer_suppliercatalog>
+            <general>
+                <enabled>0</enabled>
+                <api_url>https://supplier-api.mindzerdev.click/v1/products</api_url>
+                <token backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+                <private_key backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+            </general>
+        </mindzer_suppliercatalog>
+    </default>
+</config>

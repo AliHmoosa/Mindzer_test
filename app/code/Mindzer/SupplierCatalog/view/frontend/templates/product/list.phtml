@@ -1,0 +1,30 @@
+<?php
+/** @var \Mindzer\SupplierCatalog\Block\ProductList $block */
+
+if (!$block->isEnabled()) {
+    return;
+}
+
+$products = $block->getProducts();
+?>
+
+<section class="mindzer-supplier-products mt-8" aria-labelledby="mindzer-supplier-products-title">
+    <h2 id="mindzer-supplier-products-title" class="mb-4 text-2xl font-semibold">
+        <?= $block->escapeHtml(__('Supplier Products')) ?>
+    </h2>
+
+    <?php if ($block->hasLoadError()): ?>
+        <p role="status"><?= $block->escapeHtml(__('Supplier products are temporarily unavailable.')) ?></p>
+    <?php elseif (!$products): ?>
+        <p><?= $block->escapeHtml(__('No supplier products are currently available.')) ?></p>
+    <?php else: ?>
+        <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <?php foreach ($products as $product): ?>
+                <li class="rounded-lg border border-gray-200 p-4">
+                    <h3 class="font-medium"><?= $block->escapeHtml($product['name']) ?></h3>
+                    <p class="mt-2"><?= $block->escapeHtml($block->formatPrice($product['price'])) ?></p>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</section>
