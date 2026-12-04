@@ -1,1 +1,0 @@
-/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-asynchronous-operations/view/adminhtml/web/js/insert-form.js

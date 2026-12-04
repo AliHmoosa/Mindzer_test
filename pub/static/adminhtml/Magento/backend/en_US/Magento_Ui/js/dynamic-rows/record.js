@@ -1,1 +1,0 @@
-/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-ui/view/base/web/js/dynamic-rows/record.js

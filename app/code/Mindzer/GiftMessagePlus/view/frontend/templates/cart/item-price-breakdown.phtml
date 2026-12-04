@@ -1,0 +1,34 @@
+<?php
+/** @var \Magento\Checkout\Block\Cart\Additional\Info $block */
+/** @var \Mindzer\GiftMessagePlus\ViewModel\CartGiftSummary $viewModel */
+
+$viewModel = $block->getData('view_model');
+$item = $block->getItem();
+$breakdown = $viewModel && $item ? $viewModel->getWrappedItemPriceBreakdown($item) : null;
+
+$priceHelper = $this->helper(\Magento\Checkout\Helper\Data::class);
+?>
+<?php if ($breakdown): ?>
+<dl class="mt-3 border-t border-gray-200 pt-3 text-sm">
+    <div class="flex justify-between gap-4">
+        <dt><?= $block->escapeHtml(__('Product price')) ?></dt>
+        <dd><?= $block->escapeHtml($priceHelper->formatPrice($breakdown['product_unit']), ['span']) ?></dd>
+    </div>
+    <div class="flex justify-between gap-4">
+        <dt><?= $block->escapeHtml(__('Gift wrapping')) ?></dt>
+        <dd><?= $block->escapeHtml($priceHelper->formatPrice($breakdown['wrap_unit']), ['span']) ?></dd>
+    </div>
+    <div class="mt-2 flex justify-between gap-4 font-semibold">
+        <dt><?= $block->escapeHtml(__('Total per item')) ?></dt>
+        <dd><?= $block->escapeHtml($priceHelper->formatPrice($breakdown['unit_total']), ['span']) ?></dd>
+    </div>
+    <div class="flex justify-between gap-4 font-semibold">
+        <dt><?= $block->escapeHtml(__('Total for quantity (%1)', $breakdown['qty'])) ?></dt>
+        <dd><?= $block->escapeHtml($priceHelper->formatPrice($breakdown['row_total']), ['span']) ?></dd>
+    </div>
+</dl>
+<?php endif; ?>
+
+<?php foreach ($block->getChildNames($block->getNameInLayout()) as $childName): ?>
+    <?= /** @noEscape */ $block->getChildBlock($childName)->setItem($item)->toHtml() ?>
+<?php endforeach; ?>

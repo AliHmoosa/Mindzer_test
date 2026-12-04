@@ -1,1 +1,0 @@
-/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-inventory-admin-ui/view/adminhtml/web/js/form/element/region.js

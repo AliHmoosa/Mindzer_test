@@ -1,1 +1,0 @@
-/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-paypal/view/adminhtml/web/js/solution.js

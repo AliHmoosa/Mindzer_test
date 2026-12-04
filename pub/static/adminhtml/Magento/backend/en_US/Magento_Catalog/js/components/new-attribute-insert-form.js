@@ -1,1 +1,0 @@
-/Users/urbansoft/Desktop/mindwer/magento-assessment/vendor/magento/module-catalog/view/adminhtml/web/js/components/new-attribute-insert-form.js

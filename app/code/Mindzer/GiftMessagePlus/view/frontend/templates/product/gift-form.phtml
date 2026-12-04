@@ -10,10 +10,21 @@ if (!$viewModel || !$viewModel->isEnabled()) {
 
 $maxLength = $viewModel->getMaxLength();
 $wrapFee = $viewModel->getFormattedWrapFee();
+$wrapFeeAmount = $viewModel->getWrapFeeAmount();
+$productPrice = $viewModel->getProductPrice();
+$productId = $viewModel->getProductId();
 ?>
 
 <div class="mindzer-gift-form mt-6 rounded-lg border border-gray-200 p-4"
-     x-data="{ giftWrap: false, giftMessage: '' }">
+     x-data="{
+        giftWrap: false,
+        giftMessage: '',
+        productPrice: <?= /** @noEscape */ json_encode($productPrice) ?>,
+        wrapFee: <?= /** @noEscape */ json_encode($wrapFeeAmount) ?>,
+        qty: 1
+     }"
+     @update-product-final-price.window="productPrice = Number($event.detail)"
+     @update-qty-<?= (int) $productId ?>.window="qty = Number($event.detail)">
 
     <h3 class="text-lg font-semibold mb-4">
         <?= $block->escapeHtml(__('Make this a gift')) ?>
@@ -58,5 +69,24 @@ $wrapFee = $viewModel->getFormattedWrapFee();
             / <?= (int) $maxLength ?>
         </div>
     </div>
+
+    <dl class="mt-4 border-t border-gray-200 pt-3 text-sm">
+        <div class="flex justify-between gap-4">
+            <dt><?= $block->escapeHtml(__('Product price')) ?></dt>
+            <dd x-text="hyva.formatPrice(productPrice)"></dd>
+        </div>
+        <div class="flex justify-between gap-4" x-show="giftWrap">
+            <dt><?= $block->escapeHtml(__('Gift wrapping')) ?></dt>
+            <dd x-text="hyva.formatPrice(wrapFee)"></dd>
+        </div>
+        <div class="mt-2 flex justify-between gap-4 font-semibold">
+            <dt><?= $block->escapeHtml(__('Total per item')) ?></dt>
+            <dd x-text="hyva.formatPrice(productPrice + (giftWrap ? wrapFee : 0))"></dd>
+        </div>
+        <div class="flex justify-between gap-4 font-semibold">
+            <dt><?= $block->escapeHtml(__('Total for quantity')) ?></dt>
+            <dd x-text="hyva.formatPrice((productPrice + (giftWrap ? wrapFee : 0)) * qty)"></dd>
+        </div>
+    </dl>
 
 </div>
