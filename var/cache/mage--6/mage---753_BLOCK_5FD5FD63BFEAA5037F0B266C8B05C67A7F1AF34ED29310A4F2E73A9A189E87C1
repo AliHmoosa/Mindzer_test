@@ -1,4 +1,4 @@
-a:4:{s:4:"hash";s:0:"";s:5:"mtime";i:1796282338;s:6:"expire";i:1796285938;s:4:"tags";s:75:"753_CAT_C_3,753_CAT_C_P_3,753_CAT_C_4,753_CAT_C_P_4,753_BLOCK_HTML,753_MAGE";}
+a:4:{s:4:"hash";s:0:"";s:5:"mtime";i:1796367582;s:6:"expire";i:1796371182;s:4:"tags";s:75:"753_CAT_C_3,753_CAT_C_P_3,753_CAT_C_4,753_CAT_C_P_4,753_BLOCK_HTML,753_MAGE";}
 <div x-data="initMobileMenu" x-bind="eventListeners" class="lg:hidden">
     <button
         type="button"
