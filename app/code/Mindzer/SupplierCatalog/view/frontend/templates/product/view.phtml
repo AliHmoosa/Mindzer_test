@@ -4,7 +4,7 @@
 $product = $block->getProduct();
 ?>
 
-<section class="mindzer-supplier-product-view mt-8">
+<section class="mindzer-supplier-product-view mx-auto max-w-screen-xl px-4 py-8 md:px-8">
     <?php if (!$block->isEnabled()): ?>
         <p role="status"><?= $block->escapeHtml(__('Supplier products are currently unavailable.')) ?></p>
     <?php elseif ($block->hasLoadError()): ?>
@@ -12,55 +12,274 @@ $product = $block->getProduct();
     <?php elseif (!$product): ?>
         <p role="status"><?= $block->escapeHtml(__('The requested supplier product could not be found.')) ?></p>
     <?php else: ?>
-        <p class="mb-6">
-            <a class="text-blue-700 underline" href="<?= $block->escapeUrl($block->getListingUrl()) ?>">
-                <?= $block->escapeHtml(__('Back to Supplier Products')) ?>
-            </a>
-        </p>
-        <div class="grid gap-8 md:grid-cols-2">
-            <div class="flex min-h-80 items-center justify-center rounded-lg border border-gray-200 bg-white p-6">
+        <nav class="mb-6" aria-label="<?= $block->escapeHtmlAttr(__('Breadcrumb')) ?>">
+            <ol class="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+                <li>
+                    <a class="hover:text-gray-900" href="<?= $block->escapeUrl($block->getUrl('')) ?>">
+                        <?= $block->escapeHtml(__('Home')) ?>
+                    </a>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li>
+                    <a class="hover:text-gray-900" href="<?= $block->escapeUrl($block->getListingUrl()) ?>">
+                        <?= $block->escapeHtml(__('Supplier Products')) ?>
+                    </a>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page" class="text-gray-900">
+                    <?= $block->escapeHtml($product['name']) ?>
+                </li>
+            </ol>
+        </nav>
+        <?php
+        $giftEnabled = $block->isGiftWrappingEnabled();
+        $maxQuantity = is_numeric($product['qty']) && (int) $product['qty'] > 0
+            ? (int) $product['qty']
+            : null;
+        $priceConfig = [
+            'productPrice' => $block->getPriceAmount((float) $product['price']),
+            'wrapFee' => $giftEnabled ? $block->getGiftWrapFeeAmount() : 0,
+            'maxQuantity' => $maxQuantity,
+            'quantity' => 1,
+            'giftWrap' => false,
+            'giftMessage' => '',
+            'showConfirmation' => false,
+        ];
+        $priceConfigJson = json_encode(
+            $priceConfig,
+            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+        );
+        ?>
+        <div
+            class="grid items-start gap-8 lg:grid-cols-2"
+            x-data='<?= $block->escapeHtmlAttr($priceConfigJson) ?>'
+        >
+            <div class="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-white p-6">
                 <?php if ($product['image_url']): ?>
                     <img
                         src="<?= $block->escapeUrl($product['image_url']) ?>"
                         alt="<?= $block->escapeHtmlAttr($product['name']) ?>"
-                        class="max-h-96 w-full object-contain"
+                        class="h-full max-h-[700px] w-full object-contain"
+                        fetchpriority="high"
                     >
                 <?php else: ?>
                     <p><?= $block->escapeHtml(__('No image available')) ?></p>
                 <?php endif; ?>
             </div>
-            <div class="flex flex-col">
-                <h1 class="mb-4 text-3xl font-bold"><?= $block->escapeHtml($product['name']) ?></h1>
-                <p class="mb-6 text-2xl font-semibold">
-                    <?= $block->escapeHtml($block->formatPrice($product['price'])) ?>
+            <form
+                class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
+                @submit.prevent="showConfirmation = true"
+            >
+                <h1 class="text-3xl font-bold"><?= $block->escapeHtml($product['name']) ?></h1>
+                <?php if ($product['rating'] !== null): ?>
+                    <p class="mt-2 text-sm text-gray-600">
+                        <span class="text-amber-500" aria-hidden="true">★★★★★</span>
+                        <?= $block->escapeHtml((string) $product['rating']) ?>
+                        <?php if ($product['review_count'] !== null): ?>
+                            (<?= $block->escapeHtml((string) $product['review_count']) ?>
+                            <?= $block->escapeHtml(__('reviews')) ?>)
+                        <?php endif; ?>
+                    </p>
+                <?php endif; ?>
+                <p class="mt-5 text-3xl font-semibold" aria-live="polite">
+                    <span x-text="hyva.formatPrice(productPrice)">
+                        <?= $block->escapeHtml($block->formatPrice($product['price'])) ?>
+                    </span>
                 </p>
+                <?php if ($product['is_in_stock'] !== null): ?>
+                    <p class="mt-3 flex items-center gap-2">
+                        <span
+                            class="h-2.5 w-2.5 rounded-full <?= $product['is_in_stock'] ? 'bg-green-500' : 'bg-red-500' ?>"
+                            aria-hidden="true"
+                        ></span>
+                        <?= $block->escapeHtml($product['is_in_stock'] ? __('In stock') : __('Out of stock')) ?>
+                    </p>
+                <?php endif; ?>
 
                 <?php if ($product['short_description']): ?>
-                    <div class="mb-6">
-                        <h2 class="mb-2 text-lg font-semibold"><?= $block->escapeHtml(__('Description')) ?></h2>
-                        <p><?= $block->escapeHtml($product['short_description']) ?></p>
+                    <div class="mt-5">
+                        <p class="text-gray-700"><?= $block->escapeHtml($product['short_description']) ?></p>
                     </div>
                 <?php endif; ?>
 
-                <dl class="grid grid-cols-2 gap-3 border-t border-gray-200 pt-4">
+                <dl class="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 border-y border-gray-200 py-4 text-sm">
                     <?php foreach ([
                         [__('SKU'), $product['sku']],
                         [__('Brand'), $product['brand']],
                         [__('Category'), $product['category']],
-                        [__('Rating'), $product['rating'] === null ? null : (string) $product['rating']],
-                        [__('Reviews'), $product['review_count'] === null ? null : (string) $product['review_count']],
                         [__('Weight'), $product['weight_kg'] === null ? null : (string) $product['weight_kg'] . ' kg'],
-                        [__('Availability'), $product['is_in_stock'] === null
-                            ? null
-                            : ($product['is_in_stock'] ? __('In stock') : __('Out of stock'))],
                     ] as [$label, $value]): ?>
                         <?php if ($value !== null && $value !== ''): ?>
-                            <dt class="font-semibold"><?= $block->escapeHtml($label) ?></dt>
-                            <dd><?= $block->escapeHtml($value) ?></dd>
+                            <dt class="text-gray-600"><?= $block->escapeHtml($label) ?></dt>
+                            <dd class="text-right font-medium"><?= $block->escapeHtml($value) ?></dd>
                         <?php endif; ?>
                     <?php endforeach; ?>
                 </dl>
-            </div>
+
+                <?php if ($giftEnabled): ?>
+                    <section class="mt-5 rounded-lg border border-gray-200 p-4" aria-labelledby="supplier-gift-title">
+                        <h2 id="supplier-gift-title" class="mb-4 text-lg font-semibold">
+                            <?= $block->escapeHtml(__('Make this a gift')) ?>
+                        </h2>
+                        <label class="flex cursor-pointer items-center gap-2">
+                            <input
+                                type="checkbox"
+                                x-model="giftWrap"
+                                class="rounded border-gray-300 text-primary focus:ring-primary"
+                            >
+                            <span>
+                                <?= $block->escapeHtml(__('Add gift wrapping')) ?>
+                                <span class="text-sm text-gray-600">
+                                    (+<?= $block->escapeHtml($block->getFormattedGiftWrapFee()) ?>)
+                                </span>
+                            </span>
+                        </label>
+                        <label for="supplier_gift_message" class="mb-2 mt-4 block font-medium">
+                            <?= $block->escapeHtml(__('Gift message')) ?>
+                        </label>
+                        <textarea
+                            id="supplier_gift_message"
+                            rows="3"
+                            maxlength="<?= $block->getMaxGiftMessageLength() ?>"
+                            x-model="giftMessage"
+                            placeholder="<?= $block->escapeHtmlAttr(__('Write your gift message here...')) ?>"
+                            class="w-full rounded-md border border-gray-300 p-3 focus:border-primary focus:ring-primary"
+                        ></textarea>
+                        <p class="mt-1 text-right text-sm text-gray-500">
+                            <span x-text="giftMessage.length">0</span>
+                            / <?= $block->getMaxGiftMessageLength() ?>
+                        </p>
+                        <dl class="mt-4 border-t border-gray-200 pt-3 text-sm">
+                            <div class="flex justify-between gap-4">
+                                <dt><?= $block->escapeHtml(__('Product price')) ?></dt>
+                                <dd x-text="hyva.formatPrice(productPrice)">
+                                    <?= $block->escapeHtml($block->formatPrice($product['price'])) ?>
+                                </dd>
+                            </div>
+                            <div class="flex justify-between gap-4" x-show="giftWrap">
+                                <dt><?= $block->escapeHtml(__('Gift wrapping')) ?></dt>
+                                <dd x-text="hyva.formatPrice(wrapFee)">
+                                    <?= $block->escapeHtml($block->getFormattedGiftWrapFee()) ?>
+                                </dd>
+                            </div>
+                            <div class="mt-2 flex justify-between gap-4 font-semibold">
+                                <dt><?= $block->escapeHtml(__('Total per item')) ?></dt>
+                                <dd x-text="hyva.formatPrice(productPrice + (giftWrap ? wrapFee : 0))">
+                                    <?= $block->escapeHtml($block->formatPrice($product['price'])) ?>
+                                </dd>
+                            </div>
+                            <div class="flex justify-between gap-4 font-semibold">
+                                <dt><?= $block->escapeHtml(__('Total for quantity')) ?></dt>
+                                <dd x-text="hyva.formatPrice((productPrice + (giftWrap ? wrapFee : 0)) * quantity)">
+                                    <?= $block->escapeHtml($block->formatPrice($product['price'])) ?>
+                                </dd>
+                            </div>
+                        </dl>
+                    </section>
+                <?php endif; ?>
+
+                <div class="mt-5 flex flex-wrap items-center gap-4">
+                    <label for="supplier_product_qty" class="font-medium">
+                        <?= $block->escapeHtml(__('Quantity')) ?>
+                    </label>
+                    <div class="flex items-center rounded-md border border-gray-300">
+                        <button
+                            type="button"
+                            class="px-3 py-2 text-lg"
+                            aria-label="<?= $block->escapeHtmlAttr(__('Decrease quantity')) ?>"
+                            :disabled="quantity <= 1"
+                            @click="quantity = Math.max(1, quantity - 1)"
+                        >−</button>
+                        <input
+                            id="supplier_product_qty"
+                            type="number"
+                            min="1"
+                            step="1"
+                            <?= $maxQuantity !== null ? 'max="' . (int) $maxQuantity . '"' : '' ?>
+                            x-model.number="quantity"
+                            @change="quantity = Math.max(1, maxQuantity ? Math.min(quantity, maxQuantity) : quantity || 1)"
+                            class="w-16 border-0 p-2 text-center focus:ring-0"
+                        >
+                        <button
+                            type="button"
+                            class="px-3 py-2 text-lg"
+                            aria-label="<?= $block->escapeHtmlAttr(__('Increase quantity')) ?>"
+                            :disabled="maxQuantity !== null && quantity >= maxQuantity"
+                            @click="quantity = maxQuantity === null ? quantity + 1 : Math.min(maxQuantity, quantity + 1)"
+                        >+</button>
+                    </div>
+                    <button
+                        type="submit"
+                        class="btn btn-primary grow"
+                        <?= $product['is_in_stock'] === false ? 'disabled' : '' ?>
+                    >
+                        <?= $block->escapeHtml(__('Add to Cart')) ?>
+                    </button>
+                </div>
+
+                <div
+                    x-cloak
+                    x-show="showConfirmation"
+                    x-transition.opacity
+                    class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="supplier-cart-preview-title"
+                    @click.self="showConfirmation = false"
+                    @keydown.escape.window="showConfirmation = false"
+                >
+                    <div
+                        x-transition
+                        class="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl"
+                        @click.stop
+                    >
+                        <div class="mb-4 flex items-start justify-between gap-4">
+                            <h2 id="supplier-cart-preview-title" class="text-xl font-semibold">
+                                <?= $block->escapeHtml(__('Cart preview')) ?>
+                            </h2>
+                            <button
+                                type="button"
+                                class="rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                                aria-label="<?= $block->escapeHtmlAttr(__('Close')) ?>"
+                                @click="showConfirmation = false"
+                            >
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <p class="mb-4 text-sm text-gray-600">
+                            <?= $block->escapeHtml(__('This is a preview only. Supplier products are not connected to Magento checkout yet.')) ?>
+                        </p>
+                        <dl class="space-y-2 border-y border-gray-200 py-4">
+                            <div class="flex justify-between gap-4">
+                                <dt><?= $block->escapeHtml(__('Product')) ?></dt>
+                                <dd class="text-right font-medium"><?= $block->escapeHtml($product['name']) ?></dd>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <dt><?= $block->escapeHtml(__('Quantity')) ?></dt>
+                                <dd x-text="quantity"></dd>
+                            </div>
+                            <div class="flex justify-between gap-4" x-show="giftWrap">
+                                <dt><?= $block->escapeHtml(__('Gift wrapping')) ?></dt>
+                                <dd x-text="hyva.formatPrice(wrapFee * quantity)"></dd>
+                            </div>
+                            <div class="flex justify-between gap-4 font-semibold">
+                                <dt><?= $block->escapeHtml(__('Total')) ?></dt>
+                                <dd x-text="hyva.formatPrice((productPrice + (giftWrap ? wrapFee : 0)) * quantity)"></dd>
+                            </div>
+                        </dl>
+                        <div class="mt-6 flex justify-end">
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                @click="showConfirmation = false"
+                            >
+                                <?= $block->escapeHtml(__('Continue shopping')) ?>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
         </div>
     <?php endif; ?>
+
 </section>
