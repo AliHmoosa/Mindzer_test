@@ -82,7 +82,7 @@ $product = $block->getProduct();
                     </p>
                 <?php endif; ?>
                 <p class="mt-5 text-3xl font-semibold" aria-live="polite">
-                    <span x-text="hyva.formatPrice(productPrice)">
+                    <span x-text="hyva.formatPrice(productPrice + (giftWrap ? wrapFee : 0))">
                         <?= $block->escapeHtml($block->formatPrice($product['price'])) ?>
                     </span>
                 </p>

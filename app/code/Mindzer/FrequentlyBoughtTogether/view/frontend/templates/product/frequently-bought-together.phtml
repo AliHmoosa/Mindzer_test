@@ -41,9 +41,10 @@ $productId = (int) $mainProduct->getId();
 ?>
 
 <section
-    class="my-6 rounded-lg border border-gray-200 p-4"
+    class="mindzer-fbt-section my-6 rounded-lg border border-gray-200 p-4"
     x-data="frequentlyBoughtTogether(<?= $escaper->escapeHtmlAttr($bundleJson) ?>)"
     @update-product-final-price.window="mainPrice = Number($event.detail)"
+    @update-mindzer-gift-wrap-fee.window="giftWrapFee = Number($event.detail) || 0"
     @update-qty-<?= $escaper->escapeHtmlAttr((string) $productId) ?>.window="
         quantity = Number($event.detail) || 1
     "
@@ -139,6 +140,7 @@ $productId = (int) $mainProduct->getId();
         Alpine.data('frequentlyBoughtTogether', (config) => ({
             ...config,
             selectedIds: config.products.map((item) => item.id),
+            giftWrapFee: 0,
             loading: false,
             error: '',
             showSuccessModal: false,
@@ -166,7 +168,7 @@ $productId = (int) $mainProduct->getId();
                 });
             },
             getTotalPrice() {
-                return this.mainPrice * this.quantity +
+                return (this.mainPrice + this.giftWrapFee) * this.quantity +
                     this.products
                         .filter((item) => this.selectedIds.includes(item.id))
                         .reduce((sum, item) => sum + item.price, 0);

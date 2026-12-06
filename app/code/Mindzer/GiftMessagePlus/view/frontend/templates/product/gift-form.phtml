@@ -21,10 +21,26 @@ $productId = $viewModel->getProductId();
         giftMessage: '',
         productPrice: <?= /** @noEscape */ json_encode($productPrice) ?>,
         wrapFee: <?= /** @noEscape */ json_encode($wrapFeeAmount) ?>,
-        qty: 1
+        qty: 1,
+        syncDisplayedPrice() {
+            const wrapFee = this.giftWrap ? this.wrapFee : 0;
+            window.dispatchEvent(new CustomEvent('update-mindzer-gift-wrap-fee', {
+                detail: wrapFee
+            }));
+
+            if (document.querySelector('.mindzer-fbt-section')) {
+                return;
+            }
+
+            const price = document.querySelector('#product-price-<?= (int) $productId ?> .price');
+            if (price) {
+                price.textContent = hyva.formatPrice(this.productPrice + wrapFee);
+            }
+        }
      }"
      @update-product-final-price.window="productPrice = Number($event.detail)"
-     @update-qty-<?= (int) $productId ?>.window="qty = Number($event.detail)">
+     @update-qty-<?= (int) $productId ?>.window="qty = Number($event.detail)"
+     x-effect="syncDisplayedPrice()">
 
     <h3 class="text-lg font-semibold mb-4">
         <?= $block->escapeHtml(__('Make this a gift')) ?>
