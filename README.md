@@ -1,6 +1,6 @@
 # Mindzer Magento Store
 
-A customized **Magento Open Source 2.4.8-p5** e-commerce storefront
+A customized **Magento Open Source ** storefront
 using the **Hyvä theme**. This project was developed as part of the
 Mindzer Developer Assessment, focusing on storefront improvements,
 custom module development, and supplier API integration.
@@ -11,6 +11,20 @@ The project includes Magento environment setup, a Hyvä child theme,
 enhancements to gift-message and gift-wrapping functionality, a
 Frequently Bought Together feature, and a separate supplier product
 catalog powered by an external API.
+
+<img width="1470" height="836" alt="image" src="https://github.com/user-attachments/assets/368c676f-10c7-4539-826e-7c7d21190da4" />
+
+<img width="1470" height="837" alt="image" src="https://github.com/user-attachments/assets/41e3ba2d-b261-4beb-a261-e58b0a87b4a3" />
+
+<img width="1470" height="836" alt="image" src="https://github.com/user-attachments/assets/12d7f597-7d7a-4f58-a227-cb7c217a8bb9" />
+
+<img width="1470" height="838" alt="image" src="https://github.com/user-attachments/assets/e7789c04-005e-4dca-972a-43e7864d9d95" />
+
+<img width="619" height="839" alt="image" src="https://github.com/user-attachments/assets/fdcd7b11-25d6-4453-b1a0-fe9f99f84a5b" />
+
+<img width="1470" height="836" alt="image" src="https://github.com/user-attachments/assets/a4a81702-5fbd-46ed-88a4-a9bf73c25030" />
+
+
 
 ## Main Features
 
